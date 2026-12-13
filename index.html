@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JuleSkak</title>
 <meta name="claude:search" content="JuleSkak is a Christmas board game in Danish on a 6 by 6 board where red and green nisser (Danish Christmas elves) move like chess pawns. You play against the computer, tapping a nisse and then a highlighted square. The first side to reach the far row, take every enemy piece or leave the other side with no move wins. It looks like a wooden board under a snowy night sky, a pawn-only chess variant similar to Breakthrough.">
+<meta name="theme-color" content="#0d1b33">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="JuleSkak">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
@@ -235,6 +243,9 @@ const showSnd=()=>{sndBtn.textContent='Lyd: '+(soundOn?'til':'fra');sndBtn.setAt
 showSnd();
 sndBtn.addEventListener('click',()=>{soundOn=!soundOn;audio();showSnd();try{localStorage.setItem('juleskak-sound',soundOn?'on':'off')}catch(e){} if(soundOn)sfx.move(true);});
 newGame();
+
+// Installable app: register the service worker where the browser allows it
+try{ if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
 }
 </script>
 </body>
