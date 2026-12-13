@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JuleSkak</title>
+<meta name="claude:search" content="JuleSkak is a Christmas board game in Danish on a 6 by 6 board where red and green nisser (Danish Christmas elves) move like chess pawns. You play against the computer, tapping a nisse and then a highlighted square. The first side to reach the far row, take every enemy piece or leave the other side with no move wins. It looks like a wooden board under a snowy night sky, a pawn-only chess variant similar to Breakthrough.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d1b33;--ink:#f4efe6;--red:#d42a2a;--green:#1f8a4c;--gold:#f2c14e;--light:#f1dcb4;--dark:#a8733f;--frame:#5b2d14}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#1e3560 0%,var(--bg) 60%,#070f1f 100%);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#snow i{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.7;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(30px,105vh)}}
+main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:16px 14px 32px;display:flex;flex-direction:column;align-items:center;gap:12px}
+h1{font:700 clamp(40px,11vw,56px)/1.05 "Mountains of Christmas",serif;margin:4px 0 0;color:var(--gold);text-shadow:0 2px 0 #7a1414,0 0 18px rgba(242,193,78,.35)}
+#who{margin:0;font-size:15px;opacity:.85;text-align:center}
+#status{height:3.4em;line-height:1.25;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:18px;padding:6px 14px;border-radius:12px;background:rgba(255,255,255,.07);width:100%}
+#status.win{background:var(--gold);color:#3a1a05}
+#status.lose{background:#3a1222;color:#ffd6d6}
+</style>
+<div id="snow"></div>
+<main>
+<h1>JuleSkak</h1>
+<p id="who">&nbsp;</p>
+<div id="status">&nbsp;</div>
+
+<style>
+.frame{width:100%;padding:10px;border-radius:16px;background:linear-gradient(160deg,#7a3c1b,var(--frame));box-shadow:0 12px 30px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.15)}
+#board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));aspect-ratio:1;width:100%;border-radius:8px;overflow:hidden;touch-action:manipulation}
+.sq{position:relative;border:0;padding:0;margin:0;background:var(--light);display:block;width:100%;height:100%;aspect-ratio:1;overflow:hidden;cursor:pointer}
+.sq.d{background:var(--dark)}
+.sq.last::before{content:"";position:absolute;inset:0;background:rgba(242,193,78,.38)}
+.sq.sel::before{content:"";position:absolute;inset:0;background:rgba(255,255,255,.45);box-shadow:inset 0 0 0 3px var(--gold)}
+.sq.can svg{filter:drop-shadow(0 0 4px rgba(242,193,78,.9))}
+.sq.tgt::after{content:"";position:absolute;left:35%;top:35%;width:30%;height:30%;border-radius:50%;background:rgba(20,60,30,.55)}
+.sq.cap::after{content:"";position:absolute;inset:6%;border-radius:50%;border:4px solid rgba(212,42,42,.8);background:none;width:auto;height:auto}
+.sq svg{position:absolute;left:7%;top:7%;width:86%;height:86%;transition:transform .15s}
+.sq.sel svg{transform:translateY(-6%) scale(1.06)}
+.sq:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+</style>
+<div class="frame"><div id="board" role="grid" aria-label="JuleSkak-bræt"></div></div>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;width:100%}
+.score{display:flex;gap:14px;font-weight:700;font-size:15px}
+.score span{display:flex;align-items:center;gap:6px}
+.score b{display:inline-block;width:14px;height:14px;border-radius:50%}
+#new{min-height:44px;padding:0 20px;border:0;border-radius:22px;background:var(--red);color:#fff;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #7a1414}
+.btns{display:flex;gap:8px}
+#snd{min-height:44px;padding:0 16px;border:2px solid rgba(255,255,255,.35);border-radius:22px;background:transparent;color:var(--ink);font-weight:700;cursor:pointer}
+#snd[aria-pressed=false]{opacity:.6}
+#snd:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#new:active{transform:translateY(2px);box-shadow:0 1px 0 #7a1414}
+#new:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+details{width:100%;font-size:15px;background:rgba(255,255,255,.06);border-radius:12px;padding:10px 14px}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+details ul{margin:8px 0 0;padding-left:20px}
+</style>
+<div class="bar">
+  <div class="score">
+    <span><b style="background:var(--red)"></b>Rød: <em id="cR">12</em></span>
+    <span><b style="background:var(--green)"></b>Grøn: <em id="cG">12</em></span>
+  </div>
+  <div class="btns"><button id="snd" type="button" aria-pressed="true">Lyd: til</button><button id="new" type="button">Nyt spil</button></div>
+</div>
+<details>
+  <summary>Regler</summary>
+  <ul>
+    <li>Hver side har 12 nisser i to rækker. Det er tilfældigt, hvem der får rød, og rød trækker først.</li>
+    <li>En nisse rykker ét felt lige frem til et tomt felt.</li>
+    <li>Den slår ét felt skråt frem, ligesom en bonde.</li>
+    <li>Du vinder ved at nå den bageste række, ved at slå alle modstanderens nisser, eller når modstanderen ikke har noget lovligt træk.</li>
+    <li>Computeren trækker tilfældigt, men slår altid, når den kan.</li>
+  </ul>
+</details>
+</main>
+
+<script>
+{
+const N=6, boardEl=document.getElementById('board'), statusEl=document.getElementById('status'), whoEl=document.getElementById('who');
+let B, human, cpu, turn, sel, last, over, busy;
+
+// Snow
+const snow=document.getElementById('snow');
+snow.innerHTML=Array.from({length:40},()=>{
+  const s=2+Math.random()*5;
+  return `<i style="left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${6+Math.random()*10}s;animation-delay:${-Math.random()*16}s"></i>`;
+}).join('');
+
+function nisse(c){
+  const cap=c==='R'?'#d42a2a':'#1f8a4c', capD=c==='R'?'#8f1717':'#11592f';
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">
+  <ellipse cx="50" cy="92" rx="30" ry="6" fill="rgba(0,0,0,.25)"/>
+  <path d="M22 92 Q22 62 50 60 Q78 62 78 92 Z" fill="${cap}"/>
+  <path d="M30 60 Q50 98 70 60 Q60 70 50 70 Q40 70 30 60Z" fill="#fff"/>
+  <circle cx="50" cy="52" r="15" fill="#f6c9a4"/>
+  <circle cx="44" cy="51" r="2" fill="#2b1a10"/><circle cx="56" cy="51" r="2" fill="#2b1a10"/>
+  <circle cx="50" cy="56" r="3.2" fill="#e88a7a"/>
+  <path d="M33 56 Q36 76 50 78 Q64 76 67 56 Q60 64 50 63 Q40 64 33 56Z" fill="#fff"/>
+  <path d="M33 44 Q38 10 66 8 Q58 24 67 44 Z" fill="${cap}"/>
+  <path d="M50 44 Q56 22 66 8 Q58 24 67 44 Z" fill="${capD}" opacity=".5"/>
+  <rect x="31" y="40" width="38" height="8" rx="4" fill="#fff"/>
+  <circle cx="66" cy="8" r="6" fill="#fff"/>
+  </svg>`;
+}
+
+// Sound (Web Audio, made in the page)
+let ac=null, soundOn=true;
+function audio(){
+  if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){ac=null}}
+  if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});
+  return ac;
+}
+function tone(f,at,dur,type,vol,f2){
+  const a=ac; if(!a||!soundOn)return;
+  const t=a.currentTime+at, o=a.createOscillator(), g=a.createGain();
+  o.type=type; o.frequency.setValueAtTime(f,t);
+  if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol,t+0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur+0.02);
+}
+function bell(f,at,vol){tone(f,at,.6,'sine',vol);tone(f*2.76,at,.25,'sine',vol*.3);}
+const sfx={
+  move(isHuman){const f=isHuman?660:440; tone(f,0,.09,'triangle',.25,f*.6);},
+  capture(){tone(300,0,.12,'square',.12,120); bell(1320,.05,.15);},
+  win(){[523,659,784,1047].forEach((f,i)=>bell(f,i*.13,.18));},
+  lose(){[392,330,262].forEach((f,i)=>tone(f,i*.16,.22,'triangle',.18));}
+};
+
+const dir=c=>c===human?-1:1;          // human always plays upward
+const goal=c=>c===human?0:N-1;
+
+function movesFor(c){
+  const m=[], d=dir(c);
+  for(let r=0;r<N;r++)for(let k=0;k<N;k++){
+    if(B[r][k]!==c)continue;
+    const nr=r+d; if(nr<0||nr>=N)continue;
+    if(!B[nr][k]) m.push({fr:r,fc:k,tr:nr,tc:k,cap:false});
+    for(const dc of[-1,1]){const nc=k+dc;
+      if(nc>=0&&nc<N&&B[nr][nc]&&B[nr][nc]!==c) m.push({fr:r,fc:k,tr:nr,tc:nc,cap:true});}
+  }
+  return m;
+}
+const count=c=>B.flat().filter(x=>x===c).length;
+const name=c=>c==='R'?'Rød':'Grøn';
+const plur=c=>c==='R'?'røde':'grønne';
+
+function render(){
+  const legal=(!over&&turn===human&&!busy)?movesFor(human):[];
+  const from=new Set(legal.map(m=>m.fr*N+m.fc));
+  const tg=sel?legal.filter(m=>m.fr===sel[0]&&m.fc===sel[1]):[];
+  let h='';
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+    const p=B[r][c], cls=['sq'];
+    if((r+c)%2)cls.push('d');
+    if(last&&((last.fr===r&&last.fc===c)||(last.tr===r&&last.tc===c)))cls.push('last');
+    if(sel&&sel[0]===r&&sel[1]===c)cls.push('sel');
+    else if(from.has(r*N+c)&&!sel)cls.push('can');
+    const t=tg.find(m=>m.tr===r&&m.tc===c);
+    if(t)cls.push(t.cap?'cap':'tgt');
+    h+=`<button class="${cls.join(' ')}" data-r="${r}" data-c="${c}" aria-label="${p?(p==='R'?'rød':'grøn')+' nisse':'tomt felt'}, række ${N-r}, kolonne ${c+1}">${p?nisse(p):''}</button>`;
+  }
+  boardEl.innerHTML=h;
+  document.getElementById('cR').textContent=count('R');
+  document.getElementById('cG').textContent=count('G');
+}
+
+function setStatus(t,k=''){statusEl.textContent=t;statusEl.className=k;}
+
+function end(winner,why){
+  over=true;
+  const me=winner===human;
+  setTimeout(()=>me?sfx.win():sfx.lose(),250);
+  setStatus((me?'Du vinder! 🎄 ':'Computeren vinder. ')+why, me?'win':'lose');
+  render();
+}
+
+function apply(m){
+  const c=B[m.fr][m.fc];
+  B[m.tr][m.tc]=c; B[m.fr][m.fc]=null; last=m; sel=null;
+  m.cap?sfx.capture():sfx.move(c===human);
+  const opp=c==='R'?'G':'R';
+  if(m.tr===goal(c)) return end(c, `${name(c)} nåede den bageste række.`);
+  if(!count(opp)) return end(c, `Alle ${plur(opp)} nisser er slået.`);
+  turn=opp; nextTurn();
+}
+
+function nextTurn(){
+  const ms=movesFor(turn);
+  if(!ms.length){const other=turn==='R'?'G':'R'; return end(other, `${name(turn)} har intet lovligt træk.`);}
+  if(turn===human){setStatus(`Din tur (${name(human)})`);render();}
+  else{
+    busy=true; setStatus('Computeren tænker…'); render();
+    setTimeout(()=>{
+      const caps=ms.filter(m=>m.cap), pool=caps.length?caps:ms;
+      busy=false; apply(pool[Math.floor(Math.random()*pool.length)]);
+    },650);
+  }
+}
+
+boardEl.addEventListener('click',e=>{
+  audio();
+  const b=e.target.closest('.sq'); if(!b||over||busy||turn!==human)return;
+  const r=+b.dataset.r, c=+b.dataset.c;
+  if(sel){
+    const m=movesFor(human).find(m=>m.fr===sel[0]&&m.fc===sel[1]&&m.tr===r&&m.tc===c);
+    if(m)return apply(m);
+  }
+  sel=(B[r][c]===human&&!(sel&&sel[0]===r&&sel[1]===c))?[r,c]:null;
+  render();
+});
+
+function newGame(){
+  human=Math.random()<.5?'R':'G'; cpu=human==='R'?'G':'R';
+  B=Array.from({length:N},(_,r)=>Array(N).fill(r<2?cpu:r>=N-2?human:null));
+  turn='R'; sel=null; last=null; over=false; busy=false;
+  whoEl.textContent=`Du spiller ${name(human).toLowerCase()} (nederst). ${human==='R'?'Du starter.':'Computeren starter.'}`;
+  nextTurn();
+}
+document.getElementById('new').addEventListener('click',()=>{audio();newGame();});
+const sndBtn=document.getElementById('snd');
+try{soundOn=localStorage.getItem('juleskak-sound')!=='off'}catch(e){}
+const showSnd=()=>{sndBtn.textContent='Lyd: '+(soundOn?'til':'fra');sndBtn.setAttribute('aria-pressed',soundOn);};
+showSnd();
+sndBtn.addEventListener('click',()=>{soundOn=!soundOn;audio();showSnd();try{localStorage.setItem('juleskak-sound',soundOn?'on':'off')}catch(e){} if(soundOn)sfx.move(true);});
+newGame();
+}
+</script>
+</body>
+</html>
