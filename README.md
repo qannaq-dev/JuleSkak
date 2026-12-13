@@ -14,7 +14,7 @@ Open `index.html` in a browser. Everything is in one file: graphics are inline S
 ## Install as an app
 The game is a PWA (installable web app) and works offline after the first visit.
 1. Turn on GitHub Pages: Settings → Pages → Deploy from branch → `main` / root.
-2. Open `https://qannaq-dev.github.io/juleskak/` on the phone.
+2. Open `https://qannaq-dev.github.io/JuleSkak/` on the phone.
 3. Android (Chrome): menu ⋮ → "Installer app" / "Føj til startskærm". iPhone (Safari): Del → "Føj til hjemmeskærm".
 
 When you change the game, bump `CACHE` in `sw.js` (e.g. `juleskak-v2`) so installed copies pick up the new files.
